@@ -1,0 +1,812 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{microtype}
+\usepackage{titlesec}
+
+\newcommand{\reporttitle}{Projeto 2 -- Verificação de modelos}
+\newcommand{\authorAname}{Afonso da Conceição Ribeiro}
+\newcommand{\authorAid}{ist1102763}
+\newcommand{\authorBname}{Ana Basílio Bentes}
+\newcommand{\authorBid}{ist1121599}
+\newcommand{\authorCname}{Samir Nataniel Belindro Lima}
+\newcommand{\authorCid}{ist1109743}
+\newcommand{\authorgroup}{3}
+\newcommand{\reportgroup}{Grupo \textbf{\authorgroup}}
+\newcommand{\istul}{Instituto Superior Técnico -- Universidade de Lisboa}
+\newcommand{\reportcourse}{Lógica e Verificação de Modelos}
+\newcommand{\reportyear}{2026/2027}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=blue,
+    citecolor=blue,
+    pdftitle={\reporttitle},
+}
+
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\reporttitle}
+\rhead{\reportcourse}
+\lfoot{\reportgroup}
+\rfoot{\thepage}
+
+
+\renewcommand{\footrulewidth}{0.2pt}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \lhead{\reporttitle}%
+    \rhead{\reportcourse}%
+    \lfoot{\reportgroup}%
+    \rfoot{\thepage}%
+}
+
+% Numeração: capítulo (parte do enunciado), secção (exercício),
+% subsecção (alínea) e subsubsecção (item i., ii., ...)
+\setcounter{secnumdepth}{3}
+\renewcommand\thechapter{\arabic{chapter}.}
+\renewcommand\thesection{\thechapter\arabic{section}.}
+\renewcommand\thesubsection{(\alph{subsection})}
+\renewcommand\thesubsubsection{\roman{subsubsection}.}
+
+% Títulos de capítulo compactos ("1. Lógica temporal")
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter}{1em}{}
+% Cada secção começa numa página nova, exceto a primeira de cada capítulo,
+% e cada subsecção começa sempre numa página nova
+\newcommand{\sectionbreak}{\ifnum\value{section}>1 \clearpage\fi}
+\newcommand{\subsectionbreak}{\clearpage}
+% Conteúdo de cada item (i., ii., ...) mantido junto numa só página
+\newenvironment{bloco}
+    {\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{1.5em}\noindent\ignorespaces}
+    {\end{minipage}\par}
+% Índice: alíneas e itens alinhados como os capítulos e as secções
+% (comando de defeito da classe report, só com recuo e largura do número ajustados)
+\makeatletter
+\renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{2.0em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{5.8em}{2.0em}}
+\makeatother
+
+% Notação usada no relatório
+\newcommand{\Paths}{\mathit{Paths}}
+\newcommand{\Traces}{\mathit{Traces}}
+\newcommand{\Mod}{\mathit{Mod}}
+\newcommand{\Sat}{\mathit{Sat}}
+\newcommand{\Suc}{\mathit{Suc}}
+\newcommand{\trace}{\mathit{trace}}
+\newcommand{\true}{\mathrm{true}}
+% operadores temporais
+\newcommand{\X}{\mathrm{X}\,}
+\newcommand{\F}{\mathrm{F}\,}
+\newcommand{\G}{\mathrm{G}\,}
+\newcommand{\U}{\mathbin{\mathrm{U}}}
+\newcommand{\EX}{\mathrm{EX}\,}
+\newcommand{\AX}{\mathrm{AX}\,}
+\newcommand{\EF}{\mathrm{EF}\,}
+\newcommand{\AF}{\mathrm{AF}\,}
+\newcommand{\EG}{\mathrm{EG}\,}
+\newcommand{\AG}{\mathrm{AG}\,}
+\newcommand{\Eop}{\mathrm{E}}
+\newcommand{\Aop}{\mathrm{A}}
+\newcommand{\porcompletar}{\textit{Por completar.}}
+
+\tikzset{
+    v/.style={draw,circle,minimum size=12mm,inner sep=0pt,font=\footnotesize},
+    st/.style={draw,circle,minimum size=9mm,inner sep=0pt},
+    e/.style={->,>=Stealth},
+    c/.style={->,>=Stealth,dashed},
+    l/.style={font=\scriptsize,inner sep=1.5pt}
+}
+
+\begin{document}
+    \begin{titlepage}
+
+        \begin{textblock*}{8.2cm}(11cm, 1.25cm)
+            \includegraphics[width=7.5cm]{Logo IST.png}
+        \end{textblock*}
+
+        \centering
+        \vspace*{3.5cm}
+        {\Huge \textbf{\reporttitle} \par}
+
+        \vspace{0.5cm}
+        {\LARGE \reportcourse \par}
+
+        \vspace{0.5cm}
+        {\large \reportyear \par}
+
+        \vspace{2cm}
+        {\large \textbf{\authorAname} (\authorAid) \par}
+        {\large \textbf{\authorBname} (\authorBid) \par}
+        {\large \textbf{\authorCname} (\authorCid) \par}
+
+        \vspace{0.25cm}
+        {\large \reportgroup \par}
+
+        \vspace{1cm}
+        {\large Mestrado em Matemática Aplicada e Computação \par}
+
+        \vspace{0.25cm}
+        {\large \istul \par}
+
+        \thispagestyle{empty}
+
+    \end{titlepage}
+
+    \setcounter{page}{2}
+    \renewcommand{\contentsname}{Índice}
+    \setcounter{tocdepth}{3}
+    \tableofcontents
+
+    \setlength{\parskip}{0em}
+
+
+    %======================================================================
+    \chapter{Lógica temporal}
+    %======================================================================
+    %----------------------------------------------------------------------
+    \section{Exercício 1}
+    %----------------------------------------------------------------------
+
+        Seja $T = \langle S, A, \to, I, \Xi, L \rangle$ o sistema de transição da Figura 2.1 do enunciado, reproduzido abaixo, com $S = \{s_0, \dots, s_5\}$, $I = \{s_0\}$ e $\Xi = \{a, b, c\}$.
+
+        \begin{center}
+        \begin{tikzpicture}
+          \node[st,label={below:$\{a\}$}] (s0) at (0,0)      {$s_0$};
+          \node[st,label={below:$\{b\}$}] (s1) at (2.4,1.9)  {$s_1$};
+          \node[st,label={below:$\{b,c\}$}] (s3) at (5.6,1.9)  {$s_3$};
+          \node[st,label={below:$\{a,b\}$}] (s5) at (8,0)      {$s_5$};
+          \node[st,label={below:$\{a,c\}$}] (s2) at (2.4,-1.9) {$s_2$};
+          \node[st,label={below:$\emptyset$}] (s4) at (5.6,-1.9) {$s_4$};
+          \draw[e] (-1.2,0) -- (s0);
+          \draw[e] (s0) to[bend left=20] (s1);
+          \draw[e] (s1) to[bend left=20] (s0);
+          \draw[e] (s1) -- (s3);
+          \draw[e] (s3) to[out=110,in=70,looseness=6] (s3);
+          \draw[e] (s3) -- (s5);
+          \draw[e] (s5) -- (s0);
+          \draw[e] (s0) -- (s2);
+          \draw[e] (s2) to[bend left=15] (s4);
+          \draw[e] (s4) to[bend left=15] (s2);
+          \draw[e] (s4) -- (s5);
+        \end{tikzpicture}
+        \end{center}
+
+        A rotulação é $L(s_0) = \{a\}$, $L(s_1) = \{b\}$, $L(s_2) = \{a,c\}$, $L(s_3) = \{b,c\}$, $L(s_4) = \emptyset$ e $L(s_5) = \{a,b\}$, e os conjuntos de sucessores são
+        \begin{equation*}
+            \begin{aligned}
+                \Suc(s_0) &= \{s_1, s_2\}, & \Suc(s_1) &= \{s_0, s_3\}, & \Suc(s_2) &= \{s_4\},\\
+                \Suc(s_3) &= \{s_3, s_5\}, & \Suc(s_4) &= \{s_2, s_5\}, & \Suc(s_5) &= \{s_0\}.
+            \end{aligned}
+        \end{equation*}
+        Como $\Suc(s) \neq \emptyset$ para todo o $s \in S$, $T$ não tem estados terminais. Assim, todos os caminhos de $T$ são infinitos, pelo que os seus traços são palavras infinitas sobre $2^\Xi$, onde se interpretam as fórmulas LTL, e a semântica de CTL, definida para sistemas de transição sem estados terminais, aplica-se a $T$.
+
+        Recorde-se que, para uma fórmula LTL $\varphi$, $T \models \varphi$ se e só se $\Traces(T) \subseteq \Mod(\varphi)$, e que, para uma fórmula CTL $\alpha$, $T \models \alpha$ se e só se $I \subseteq \Sat(\alpha)$. Para um caminho $\pi$ e $\sigma = \trace(\pi)$, tem-se $\sigma[i] = L(\pi[i])$, pelo que, para $p \in \Xi$, $\sigma, i \Vdash p$ se e só se $p \in L(\pi[i])$. Os conjuntos de estados onde cada símbolo proposicional é satisfeito são
+        \begin{equation*}
+            \Sat(a) = \{s_0, s_2, s_5\}, \qquad \Sat(b) = \{s_1, s_3, s_5\}, \qquad \Sat(c) = \{s_2, s_3\}.
+        \end{equation*}
+
+    
+    %----------------------------------------------------------------------
+    \subsection{Fórmulas LTL}
+    %----------------------------------------------------------------------
+
+    Dada uma fórmula LTL $\varphi$, $T \vDash \varphi$ se e só se $\Traces(T) \subseteq \Mod(\varphi)$, isto é, se o traço de todo o caminho de $T$ que começa num estado inicial satisfaz $\varphi$. Equivalentemente, $T \nvDash \varphi$ se e só se existe um caminho $\pi$ de $T$, com origem num estado inicial, cujo traço satisfaz $\neg\varphi$; um tal $\pi$ é um contraexemplo. Assim, para cada fórmula, ou se mostra que todos os traços de $T$ a satisfazem, ou se exibe um contraexemplo.
+    
+    Recorde-se que $\Paths(T)$ é o conjunto dos caminhos de $T$ que começam num estado inicial, que o traço de um caminho $\pi$ é $\trace(\pi) = L(\pi[0])\,L(\pi[1])\cdots$ e que $\Traces(T) = \{\trace(\pi) \mid \pi \in \Paths(T)\}$.
+
+    \begin{bloco}
+    \subsubsection{$\G\F(a \lor c)$}\label{a-i}
+        \textbf{$T$ satisfaz a fórmula.}
+        A fórmula $a \lor c$ é satisfeita nos estados $s_0, s_2, s_3, s_5$ e falha apenas em $s_1$ e $s_4$. Sejam $\pi \in \Paths(T)$, $\sigma = \trace(\pi)$ e $i \geq 0$.
+        \begin{itemize}
+            \item Se $\pi[i] \in \{s_0, s_2, s_3, s_5\}$, então $\sigma, i \Vdash a \lor c$.
+            \item Se $\pi[i] = s_1$, então $\pi[i+1] \in \Suc(s_1) = \{s_0, s_3\}$. Como $a \in L(s_0)$ e $c \in L(s_3)$, tem-se $\sigma, i+1 \Vdash a \lor c$.
+            \item Se $\pi[i] = s_4$, então $\pi[i+1] \in \Suc(s_4) = \{s_2, s_5\}$. Como $a \in L(s_2)$ e $a \in L(s_5)$, tem-se $\sigma, i+1 \Vdash a \lor c$.
+        \end{itemize}
+        Em qualquer caso existe $j \geq i$ (com $j = i$ ou $j = i+1$) tal que $\sigma, j \Vdash a \lor c$, ou seja, $\sigma, i \Vdash \F(a \lor c)$. Como $i$ é arbitrário, $\sigma, 0 \Vdash \G\F(a \lor c)$, isto é, $\sigma \in \Mod(\G\F(a \lor c))$. Como $\pi$ é arbitrário, $\Traces(T) \subseteq \Mod(\G\F(a \lor c))$ e, portanto, $T \models \G\F(a \lor c)$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\F\G(b \lor c)$}\label{a-ii}
+        \textbf{$T$ não satisfaz a fórmula.}
+        Considere-se o caminho $\pi = (s_0 s_1)^\omega$, que pertence a $\Paths(T)$ porque $s_0 \in I$, $s_1 \in \Suc(s_0)$ e $s_0 \in \Suc(s_1)$. O seu traço é $\sigma = \trace(\pi) = (\{a\}\{b\})^\omega$, isto é, $\sigma[2k] = \{a\}$ e $\sigma[2k+1] = \{b\}$ para todo o $k \geq 0$. Como $b, c \notin \sigma[2k]$, tem-se $\sigma, 2k \nVdash b \lor c$ para todo o $k \geq 0$.
+
+        Seja $i \geq 0$ e seja $j \geq i$ par (por exemplo, $j = i$ se $i$ é par e $j = i+1$ se $i$ é ímpar). Então $\sigma, j \nVdash b \lor c$, logo $\sigma, i \nVdash \G(b \lor c)$. Como $i$ é arbitrário, não existe $i \geq 0$ tal que $\sigma, i \Vdash \G(b \lor c)$, ou seja, $\sigma, 0 \nVdash \F\G(b \lor c)$. Assim, $\sigma \in \Traces(T) \setminus \Mod(\F\G(b \lor c))$ e, portanto, $T \not\models \F\G(b \lor c)$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\G(b \to \X(a \lor c))$}\label{a-iii}
+        \textbf{$T$ satisfaz a fórmula.}
+        Sejam $\pi \in \Paths(T)$, $\sigma = \trace(\pi)$ e $i \geq 0$. O símbolo $b$ só é satisfeito nos estados $s_1$, $s_3$ e $s_5$.
+        \begin{itemize}
+            \item Se $\pi[i] \notin \{s_1, s_3, s_5\}$, então $\sigma, i \nVdash b$ e, portanto, $\sigma, i \Vdash b \to \X(a \lor c)$.
+            \item Se $\pi[i] = s_1$, então $\pi[i+1] \in \{s_0, s_3\}$, com $a \in L(s_0)$ e $c \in L(s_3)$.
+            \item Se $\pi[i] = s_3$, então $\pi[i+1] \in \{s_3, s_5\}$, com $c \in L(s_3)$ e $a \in L(s_5)$.
+            \item Se $\pi[i] = s_5$, então $\pi[i+1] = s_0$, com $a \in L(s_0)$.
+        \end{itemize}
+        Nos três últimos casos, $\sigma, i+1 \Vdash a \lor c$, ou seja, $\sigma, i \Vdash \X(a \lor c)$, e, portanto, $\sigma, i \Vdash b \to \X(a \lor c)$. Como $i$ é arbitrário, $\sigma, 0 \Vdash \G(b \to \X(a \lor c))$. Como $\pi$ é arbitrário, $\Traces(T) \subseteq \Mod(\G(b \to \X(a \lor c)))$ e, portanto, $T \models \G(b \to \X(a \lor c))$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$a \U (b \land c)$}\label{a-iv}
+        \textbf{$T$ não satisfaz a fórmula.}
+        A fórmula $b \land c$ só é satisfeita em $s_3$. Considere-se o caminho $\pi = s_0\, s_1\, (s_3)^\omega$, que pertence a $\Paths(T)$ porque $s_0 \in I$, $s_1 \in \Suc(s_0)$, $s_3 \in \Suc(s_1)$ e $s_3 \in \Suc(s_3)$. O seu traço é $\sigma = \{a\}\{b\}(\{b,c\})^\omega$.
+
+        Por definição, $\sigma, 0 \Vdash a \U (b \land c)$ se e só se existe $j \geq 0$ tal que $\sigma, j \Vdash b \land c$ e $\sigma, k \Vdash a$ para todo o $0 \leq k < j$. Ora, $\sigma, j \Vdash b \land c$ se e só se $j \geq 2$. Para qualquer $j \geq 2$, tem-se $0 \leq 1 < j$ e $\sigma, 1 \nVdash a$, porque $a \notin \{b\}$. Logo, não existe tal $j$, e $\sigma, 0 \nVdash a \U (b \land c)$. Assim, $\sigma \in \Traces(T) \setminus \Mod(a \U (b \land c))$ e, portanto, $T \not\models a \U (b \land c)$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\G(c \to \F a)$}\label{a-v}
+        \textbf{$T$ não satisfaz a fórmula.}
+        Considere-se de novo $\pi = s_0\, s_1\, (s_3)^\omega \in \Paths(T)$, com traço $\sigma = \{a\}\{b\}(\{b,c\})^\omega$. Tem-se $\sigma, 2 \Vdash c$. Por outro lado, $\sigma[j] = \{b,c\}$ para todo o $j \geq 2$, pelo que $\sigma, j \nVdash a$ para todo o $j \geq 2$, ou seja, $\sigma, 2 \nVdash \F a$. Logo, $\sigma, 2 \nVdash c \to \F a$ e, consequentemente, $\sigma, 0 \nVdash \G(c \to \F a)$. Assim, $\sigma \in \Traces(T) \setminus \Mod(\G(c \to \F a))$ e, portanto, $T \not\models \G(c \to \F a)$.
+    \end{bloco}
+
+    %----------------------------------------------------------------------
+    \subsection{Fórmulas CTL}
+    %----------------------------------------------------------------------
+        Usa-se o algoritmo de verificação de modelos para CTL. Primeiro, converte-se cada fórmula para a forma normal existencial (ENF), usando as abreviaturas $\EF\alpha \equiv \Eop(\true \U \alpha)$, $\AG\alpha \equiv \neg\EF\neg\alpha$ e as equivalências seguintes:
+        \begin{gather*}
+            \AG\alpha \equiv \neg\Eop(\true \U \neg\alpha), \qquad
+            \AF\alpha \equiv \neg\EG\neg\alpha,\\
+            \Aop(\alpha_1 \U \alpha_2) \equiv \neg\Eop(\neg\alpha_2 \U (\neg\alpha_1 \land \neg\alpha_2)) \land \neg\EG\neg\alpha_2.
+        \end{gather*}
+        Os conectivos $\lor$ e $\to$ são abreviaturas, $\alpha_1 \lor \alpha_2 \equiv \neg(\neg\alpha_1 \land \neg\alpha_2)$ e $\alpha_1 \to \alpha_2 \equiv \neg(\alpha_1 \land \neg\alpha_2)$. Tem-se $\Sat(\alpha_1 \lor \alpha_2) = \Sat(\alpha_1) \cup \Sat(\alpha_2)$ e $\Sat(\alpha_1 \to \alpha_2) = (S \setminus \Sat(\alpha_1)) \cup \Sat(\alpha_2)$, que se usam diretamente.
+
+        Depois, calculam-se os conjuntos $\Sat(\cdot)$ das subfórmulas, das mais simples para as mais complexas. Para $\Eop(\alpha_1 \U \alpha_2)$, começa-se com $C = \Sat(\alpha_2)$ e acrescenta-se a $C$, enquanto existir, um estado de $\Sat(\alpha_1) \setminus C$ com algum sucessor em $C$. Para $\EG\alpha$, começa-se com $C = \Sat(\alpha)$ e retira-se de $C$, enquanto existir, um estado sem sucessores em $C$. Finalmente, $T \models \alpha$ se e só se $I = \{s_0\} \subseteq \Sat(\alpha)$.
+
+    \begin{bloco}
+    \subsubsection{$\AG\EF c$}\label{b-i}
+        \textbf{$T$ satisfaz a fórmula.}
+        Em ENF, $\AG\EF c \equiv \neg\Eop(\true \U \neg\Eop(\true \U c))$.
+        \begin{itemize}
+            \item $\Sat(c) = \{s_2, s_3\}$.
+            \item $\Sat(\Eop(\true \U c))$, com $\Sat(\true) = S$:
+            \begin{enumerate}
+                \item Seja $C = \Sat(c) = \{s_2, s_3\}$.
+                \item Como $s_0 \in \Sat(\true) \setminus C$ e $\Suc(s_0) \cap C = \{s_2\} \neq \emptyset$, acrescenta-se $s_0$:\\ $C = \{s_0, s_2, s_3\}$.
+                \item Como $s_1 \in \Sat(\true) \setminus C$ e $\Suc(s_1) \cap C = \{s_0, s_3\} \neq \emptyset$, acrescenta-se $s_1$:\\ $C = \{s_0, s_1, s_2, s_3\}$.
+                \item Como $s_4 \in \Sat(\true) \setminus C$ e $\Suc(s_4) \cap C = \{s_2\} \neq \emptyset$, acrescenta-se $s_4$:\\ $C = \{s_0, s_1, s_2, s_3, s_4\}$.
+                \item Como $s_5 \in \Sat(\true) \setminus C$ e $\Suc(s_5) \cap C = \{s_0\} \neq \emptyset$, acrescenta-se $s_5$:\\ $C = S$.
+                \item Como $\Sat(\true) \setminus C = \emptyset$, o algoritmo para e $\Sat(\Eop(\true \U c)) = S$.
+            \end{enumerate}
+            \item $\Sat(\neg\Eop(\true \U c)) = S \setminus S = \emptyset$.
+            \item $\Sat(\Eop(\true \U \neg\Eop(\true \U c)))$: começa-se com $C = \Sat(\neg\Eop(\true \U c)) = \emptyset$. Nenhum estado tem sucessores em $\emptyset$, pelo que o algoritmo para de imediato e o conjunto é $\emptyset$.
+            \item $\Sat(\AG\EF c) = \Sat(\neg\Eop(\true \U \neg\Eop(\true \U c))) = S \setminus \emptyset = S$.
+        \end{itemize}
+        Como $I = \{s_0\} \subseteq \Sat(\AG\EF c)$, conclui-se que $T \models \AG\EF c$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\EG(a \lor b)$}\label{b-ii}
+        \textbf{$T$ satisfaz a fórmula.}
+        \begin{itemize}
+            \item $\Sat(a \lor b) = \Sat(a) \cup \Sat(b) = \{s_0, s_1, s_2, s_3, s_5\}$.
+            \item $\Sat(\EG(a \lor b))$:
+            \begin{enumerate}
+                \item Seja $C = \Sat(a \lor b) = \{s_0, s_1, s_2, s_3, s_5\}$.
+                \item Como $\Suc(s_2) \cap C = \{s_4\} \cap C = \emptyset$, retira-se $s_2$:\\ $C = \{s_0, s_1, s_3, s_5\}$.
+                \item Agora $\Suc(s_0) \cap C = \{s_1\}$, $\Suc(s_1) \cap C = \{s_0, s_3\}$, $\Suc(s_3) \cap C = \{s_3, s_5\}$ e $\Suc(s_5) \cap C = \{s_0\}$ são todos não vazios, pelo que o algoritmo para e $\Sat(\EG(a \lor b)) = \{s_0, s_1, s_3, s_5\}$.
+            \end{enumerate}
+        \end{itemize}
+        Como $I = \{s_0\} \subseteq \Sat(\EG(a \lor b))$, conclui-se que $T \models \EG(a \lor b)$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\Aop(a \U b)$}\label{b-iii}
+        \textbf{$T$ não satisfaz a fórmula.}
+        Em ENF, $\Aop(a \U b) \equiv \neg\Eop(\neg b \U (\neg a \land \neg b)) \land \neg\EG\neg b$.
+        \begin{itemize}
+            \item $\Sat(\neg a) = S \setminus \Sat(a) = \{s_1, s_3, s_4\}$ e $\Sat(\neg b) = S \setminus \Sat(b) = \{s_0, s_2, s_4\}$.
+            \item $\Sat(\neg a \land \neg b) = \Sat(\neg a) \cap \Sat(\neg b) = \{s_4\}$.
+            \item $\Sat(\Eop(\neg b \U (\neg a \land \neg b)))$:
+            \begin{enumerate}
+                \item Seja $C = \Sat(\neg a \land \neg b) = \{s_4\}$.
+                \item Como $s_2 \in \Sat(\neg b) \setminus C$ e $\Suc(s_2) \cap C = \{s_4\} \neq \emptyset$, acrescenta-se $s_2$:\\ $C = \{s_2, s_4\}$.
+                \item Como $s_0 \in \Sat(\neg b) \setminus C$ e $\Suc(s_0) \cap C = \{s_2\} \neq \emptyset$, acrescenta-se $s_0$:\\ $C = \{s_0, s_2, s_4\}$.
+                \item Como $\Sat(\neg b) \setminus C = \emptyset$, o algoritmo para e $\Sat(\Eop(\neg b \U (\neg a \land \neg b))) = \{s_0, s_2, s_4\}$.
+            \end{enumerate}
+            \item $\Sat(\neg\Eop(\neg b \U (\neg a \land \neg b))) = S \setminus \{s_0, s_2, s_4\} = \{s_1, s_3, s_5\}$.
+            \item $\Sat(\EG\neg b)$:
+            \begin{enumerate}
+                \item Seja $C = \Sat(\neg b) = \{s_0, s_2, s_4\}$.
+                \item $\Suc(s_0) \cap C = \{s_2\}$, $\Suc(s_2) \cap C = \{s_4\}$ e $\Suc(s_4) \cap C = \{s_2\}$ são todos não vazios, pelo que o algoritmo para e $\Sat(\EG\neg b) = \{s_0, s_2, s_4\}$.
+            \end{enumerate}
+            \item $\Sat(\neg\EG\neg b) = S \setminus \{s_0, s_2, s_4\} = \{s_1, s_3, s_5\}$.
+            \item $\Sat(\Aop(a \U b)) = \Sat(\neg\Eop(\neg b \U (\neg a \land \neg b))) \cap \Sat(\neg\EG\neg b) = \{s_1, s_3, s_5\}$.
+        \end{itemize}
+        Como $s_0 \notin \Sat(\Aop(a \U b))$, $I \not\subseteq \Sat(\Aop(a \U b))$ e conclui-se que $T \not\models \Aop(a \U b)$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\AG(c \to \EF a)$}\label{b-iv}
+        \textbf{$T$ satisfaz a fórmula.}
+        Em ENF, $\AG(c \to \EF a) \equiv \neg\Eop(\true \U \neg(c \to \Eop(\true \U a)))$.
+        \begin{itemize}
+            \item $\Sat(a) = \{s_0, s_2, s_5\}$ e $\Sat(c) = \{s_2, s_3\}$.
+            \item $\Sat(\Eop(\true \U a))$:
+            \begin{enumerate}
+                \item Seja $C = \Sat(a) = \{s_0, s_2, s_5\}$.
+                \item Como $s_1 \in \Sat(\true) \setminus C$ e $\Suc(s_1) \cap C = \{s_0\} \neq \emptyset$, acrescenta-se $s_1$:\\ $C = \{s_0, s_1, s_2, s_5\}$.
+                \item Como $s_3 \in \Sat(\true) \setminus C$ e $\Suc(s_3) \cap C = \{s_5\} \neq \emptyset$, acrescenta-se $s_3$:\\ $C = \{s_0, s_1, s_2, s_3, s_5\}$.
+                \item Como $s_4 \in \Sat(\true) \setminus C$ e $\Suc(s_4) \cap C = \{s_2, s_5\} \neq \emptyset$, acrescenta-se $s_4$:\\ $C = S$.
+                \item Como $\Sat(\true) \setminus C = \emptyset$, o algoritmo para e $\Sat(\Eop(\true \U a)) = S$.
+            \end{enumerate}
+            \item $\Sat(c \to \Eop(\true \U a)) = (S \setminus \Sat(c)) \cup S = S$.
+            \item $\Sat(\neg(c \to \Eop(\true \U a))) = \emptyset$.
+            \item $\Sat(\Eop(\true \U \neg(c \to \Eop(\true \U a)))) = \emptyset$, porque se começa com $C = \emptyset$ e nenhum estado tem sucessores em $\emptyset$.
+            \item $\Sat(\AG(c \to \EF a)) = S \setminus \emptyset = S$.
+        \end{itemize}
+        Como $I = \{s_0\} \subseteq \Sat(\AG(c \to \EF a))$, conclui-se que $T \models \AG(c \to \EF a)$.
+    \end{bloco}
+
+    \begin{bloco}
+    \subsubsection{$\AG(b \to \AF a)$}\label{b-v}
+        \textbf{$T$ não satisfaz a fórmula.}
+        Em ENF, $\AG(b \to \AF a) \equiv \neg\Eop(\true \U \neg(b \to \neg\EG\neg a))$.
+        \begin{itemize}
+            \item $\Sat(\neg a) = S \setminus \Sat(a) = \{s_1, s_3, s_4\}$.
+            \item $\Sat(\EG\neg a)$:
+            \begin{enumerate}
+                \item Seja $C = \Sat(\neg a) = \{s_1, s_3, s_4\}$.
+                \item Como $\Suc(s_4) \cap C = \{s_2, s_5\} \cap C = \emptyset$, retira-se $s_4$:\\ $C = \{s_1, s_3\}$.
+                \item Agora $\Suc(s_1) \cap C = \{s_3\}$ e $\Suc(s_3) \cap C = \{s_3\}$ são não vazios, pelo que o algoritmo para e $\Sat(\EG\neg a) = \{s_1, s_3\}$.
+            \end{enumerate}
+            \item $\Sat(\neg\EG\neg a) = S \setminus \{s_1, s_3\} = \{s_0, s_2, s_4, s_5\}$.
+            \item $\Sat(b \to \neg\EG\neg a) = (S \setminus \Sat(b)) \cup \Sat(\neg\EG\neg a) = \{s_0, s_2, s_4\} \cup \{s_0, s_2, s_4, s_5\} = \{s_0, s_2, s_4, s_5\}$.
+            \item $\Sat(\neg(b \to \neg\EG\neg a)) = \{s_1, s_3\}$.
+            \item $\Sat(\Eop(\true \U \neg(b \to \neg\EG\neg a)))$:
+            \begin{enumerate}
+                \item Seja $C = \{s_1, s_3\}$.
+                \item Como $s_0 \in \Sat(\true) \setminus C$ e $\Suc(s_0) \cap C = \{s_1\} \neq \emptyset$, acrescenta-se $s_0$:\\ $C = \{s_0, s_1, s_3\}$.
+                \item Como $s_5 \in \Sat(\true) \setminus C$ e $\Suc(s_5) \cap C = \{s_0\} \neq \emptyset$, acrescenta-se $s_5$:\\ $C = \{s_0, s_1, s_3, s_5\}$.
+                \item Como $s_4 \in \Sat(\true) \setminus C$ e $\Suc(s_4) \cap C = \{s_5\} \neq \emptyset$, acrescenta-se $s_4$:\\ $C = \{s_0, s_1, s_3, s_4, s_5\}$.
+                \item Como $s_2 \in \Sat(\true) \setminus C$ e $\Suc(s_2) \cap C = \{s_4\} \neq \emptyset$, acrescenta-se $s_2$:\\ $C = S$.
+                \item Como $\Sat(\true) \setminus C = \emptyset$, o algoritmo para e o conjunto é $S$.
+            \end{enumerate}
+            \item $\Sat(\AG(b \to \AF a)) = S \setminus S = \emptyset$.
+        \end{itemize}
+        Como $s_0 \notin \Sat(\AG(b \to \AF a))$, conclui-se que $T \not\models \AG(b \to \AF a)$.
+    \end{bloco}
+
+    %----------------------------------------------------------------------
+    \subsection{Comparação de (a).v e (b).iv}
+    %----------------------------------------------------------------------
+        Viu-se que $T \not\models \G(c \to \F a)$ e $T \models \AG(c \to \EF a)$. As duas fórmulas exprimem propriedades diferentes.
+        \begin{itemize}
+            \item Pela semântica de LTL, $T \models \G(c \to \F a)$ se e só se, para todo o $\pi \in \Paths(T)$ e todo o $i \geq 0$ com $c \in L(\pi[i])$, existe $j \geq i$ com $a \in L(\pi[j])$. Ou seja, ao longo de \textbf{todas} as execuções, cada ocorrência de $c$ é seguida, \textbf{nessa mesma execução}, de uma ocorrência de $a$.
+            \item Pela semântica de CTL, $T \models \AG(c \to \EF a)$ se e só se, para todo o $\pi \in \Paths(T)$ e todo o $i \geq 0$ com $c \in L(\pi[i])$, existem $\pi' \in \Paths(\pi[i])$ e $j \geq 0$ com $a \in L(\pi'[j])$. Ou seja, a partir de cada estado alcançável onde $c$ é satisfeita, \textbf{existe} um caminho que atinge um estado onde $a$ é satisfeita; não se exige que seja o caminho que a execução efetivamente segue.
+        \end{itemize}
+        Em $T$, a diferença está no estado $s_3$. O caminho $s_0 s_1 (s_3)^\omega$ fica para sempre em $s_3$, onde $c$ é satisfeita e $a$ não, pelo que viola a fórmula LTL (alínea \hyperref[a-v]{(a).v}). No entanto, a partir de $s_3$ existe o caminho $s_3 s_5 \dots$, que atinge $a$ em $s_5$, pelo que $s_3 \in \Sat(\EF a)$, e a fórmula CTL é satisfeita (alínea \hyperref[b-iv]{(b).iv}).
+
+        A propriedade LTL é mais forte. Para qualquer sistema de transição $T'$ sem estados terminais, se $T' \models \G(c \to \F a)$ então $T' \models \AG(c \to \EF a)$: dados $\pi \in \Paths(T')$ e $i \geq 0$ com $c \in L(\pi[i])$, existe $j \geq i$ com $a \in L(\pi[j])$, e o sufixo $\pi[i..] \in \Paths(\pi[i])$ satisfaz $a \in L(\pi[i..][j-i])$, logo $T', \pi[i] \Vdash \EF a$. O sistema $T$ mostra que a implicação recíproca é falsa.
+
+        Por fim, a fórmula LTL obtida de $\AG(c \to \EF a)$ omitindo os quantificadores de caminhos é $\G(c \to \F a)$, e $T$ mostra que estas duas fórmulas não são equivalentes. Se uma fórmula CTL tem equivalente em LTL, então uma das fórmulas equivalentes tem de ser a fórmula CTL sem os quantificadores de caminho, o que não se verifica neste caso. Logo, não existe nenhuma fórmula LTL equivalente a $\AG(c \to \EF a)$. Esta é uma propriedade sobre as execuções \textit{possíveis} a partir de cada estado, e não sobre cada execução isoladamente.
+
+    %----------------------------------------------------------------------
+    \subsection{Modelação e verificação em nuXmv}
+    %----------------------------------------------------------------------
+        O ficheiro \texttt{transition.smv} modela $T$ com uma única variável de estado, \texttt{state}, de tipo enumerado $\{\texttt{s0}, \dots, \texttt{s5}\}$ e valor inicial \texttt{s0}. A relação de transição é dada por \texttt{next(state)}: em cada estado, o valor seguinte é escolhido de forma não determinista no conjunto dos sucessores. A rotulação é dada por três símbolos definidos, \texttt{a}, \texttt{b} e \texttt{c}, verdadeiros exatamente nos estados de $\Sat(a)$, $\Sat(b)$ e $\Sat(c)$, respetivamente.
+\begin{verbatim}
+MODULE main
+VAR
+  state : {s0, s1, s2, s3, s4, s5};
+ASSIGN
+  init(state) := s0;
+  next(state) :=
+    case
+      state = s0 : {s1, s2};
+      state = s1 : {s0, s3};
+      state = s2 : s4;
+      state = s3 : {s3, s5};
+      state = s4 : {s2, s5};
+      state = s5 : s0;
+    esac;
+DEFINE
+  a := state in {s0, s2, s5};
+  b := state in {s1, s3, s5};
+  c := state in {s2, s3};
+\end{verbatim}
+        As fórmulas de (a) foram escritas com \texttt{LTLSPEC} e as de (b) com \texttt{CTLSPEC}, por exemplo \texttt{LTLSPEC G F (a | c)} e \texttt{CTLSPEC A [a U b]}. Os resultados do nuXmv coincidem com as respostas de (a) e (b):
+        \begin{center}
+        \begin{tabular}{llc@{\qquad}llc}
+            \hline
+            \multicolumn{3}{c}{LTL} & \multicolumn{3}{c}{CTL}\\
+            \hline
+            \hyperref[a-i]{i.}   & $\G\F(a \lor c)$        & \texttt{true} & \hyperref[b-i]{i.}   & $\AG\EF c$              & \texttt{true}\\
+            \hyperref[a-ii]{ii.}  & $\F\G(b \lor c)$        & \texttt{false}      & \hyperref[b-ii]{ii.}  & $\EG(a \lor b)$         & \texttt{true}\\
+            \hyperref[a-iii]{iii.} & $\G(b \to \X(a \lor c))$ & \texttt{true} & \hyperref[b-iii]{iii.} & $\Aop(a \U b)$          & \texttt{false}\\
+            \hyperref[a-iv]{iv.}  & $a \U (b \land c)$      & \texttt{false}      & \hyperref[b-iv]{iv.}  & $\AG(c \to \EF a)$      & \texttt{true}\\
+            \hyperref[a-v]{v.}   & $\G(c \to \F a)$        & \texttt{false}      & \hyperref[b-v]{v.}   & $\AG(b \to \AF a)$      & \texttt{false}\\
+            \hline
+        \end{tabular}
+        \end{center}
+
+        Nos contraexemplos, o nuXmv mostra em cada estado apenas as variáveis que mudaram, e a linha \texttt{-- Loop starts here} indica o estado onde começa o ciclo que se repete para sempre. Cada contraexemplo é, portanto, um caminho infinito da forma $u\,v^\omega$.
+
+        \begin{itemize}
+            \item \begin{minipage}[t]{\linewidth}
+            \textbf{\hyperref[a-ii]{(a).ii}, $\F\G(b \lor c)$.} O contraexemplo é
+\begin{verbatim}
+  -- Loop starts here
+  -> State: 3.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 3.2 <-
+    state = s1
+    b = TRUE
+    a = FALSE
+  -> State: 3.3 <-
+    state = s0
+    b = FALSE
+    a = TRUE
+\end{verbatim}
+            Trata-se do caminho $(s_0 s_1)^\omega$, o mesmo usado na resolução: $b \lor c$ falha em todas as posições pares, pelo que nunca passa a ser sempre verdadeira.
+            \end{minipage}
+
+            \item \begin{minipage}[t]{\linewidth}
+            \textbf{\hyperref[a-iv]{(a).iv}, $a \U (b \land c)$.} O nuXmv devolve de novo o caminho $(s_0 s_1)^\omega$ (traço igual ao anterior, com estados numerados $4.1$, $4.2$, $4.3$). Ao longo deste caminho, $b \land c$ nunca é satisfeita, porque $s_3$ nunca é visitado, e por isso $a \U (b \land c)$ falha. É um contraexemplo diferente do usado na resolução, $s_0\, s_1\, (s_3)^\omega$, onde $b \land c$ chega a ser satisfeita mas $a$ falha antes disso. Ambos são válidos.
+            \end{minipage}
+
+            \item \begin{minipage}[t]{\linewidth}
+            \textbf{\hyperref[a-v]{(a).v}, $\G(c \to \F a)$.} O contraexemplo é
+\begin{verbatim}
+  -> State: 5.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 5.2 <-
+    state = s1
+    b = TRUE
+    a = FALSE
+  -- Loop starts here
+  -> State: 5.3 <-
+    state = s3
+    c = TRUE
+  -- Loop starts here
+  -> State: 5.4 <-
+  -> State: 5.5 <-
+\end{verbatim}
+            Os estados 5.4 e 5.5 não mostram nenhuma variável porque nada muda: o sistema continua em $s_3$. Trata-se, portanto, do caminho $s_0\, s_1\, (s_3)^\omega$, o mesmo usado na resolução: a partir da posição $2$, $c$ é satisfeita e $a$ nunca mais o é.
+            \end{minipage}
+        \end{itemize}
+
+        Embora o enunciado só peça os contraexemplos das fórmulas LTL, o nuXmv também os apresenta para as fórmulas CTL falsas:
+        \begin{itemize}
+            \item \textbf{\hyperref[b-iii]{(b).iii}, $\Aop(a \U b)$:} o fragmento $s_0\, s_2\, s_4$, em que $a$ deixa de ser satisfeita em $s_4$ sem que $b$ alguma vez o tenha sido;
+            \item \textbf{\hyperref[b-v]{(b).v}, $\AG(b \to \AF a)$:} o caminho $s_0\, s_1\, (s_3)^\omega$, em que $b$ é satisfeita em $s_1$ e $a$ nunca mais o é.
+        \end{itemize}
+
+    %----------------------------------------------------------------------
+    \section{Exercício 2}
+    %----------------------------------------------------------------------
+        Uma fórmula LTL $\varphi$ e uma fórmula CTL $\alpha$ sobre $\Xi$ são equivalentes, $\varphi \equiv \alpha$, se $T \models \varphi$ se e só se $T \models \alpha$, para todo o sistema de transição $T$ sobre $\Xi$ sem estados terminais. Assume-se que $p, q \in \Xi$.
+
+        Em (a) e (c), as fórmulas são da forma $\AG\beta$ e $\G\psi$. Como $\Paths(T)$ é a união dos $\Paths(s_0)$ com $s_0 \in I$, pela semântica de CTL tem-se $T \models \AG\beta$ se e só se $T, \pi[i] \Vdash \beta$ para todo o $\pi \in \Paths(T)$ e todo o $i \geq 0$. Pela semântica de LTL, $T \models \G\psi$ se e só se $\trace(\pi), i \Vdash \psi$ para todo o $\pi \in \Paths(T)$ e todo o $i \geq 0$.
+
+    \subsection{$\AG\Aop(p \U q)$ e $\G(p \U q)$}\label{ex2a}
+        \textbf{As fórmulas são equivalentes.} Seja $T$ um sistema de transição sem estados terminais.
+
+        \paragraph*{$T \models \G(p \U q)$ implica $T \models \AG\Aop(p \U q)$.} Suponha-se que $T \models \G(p \U q)$ e sejam $\pi \in \Paths(T)$ e $i \geq 0$. Há que mostrar que $T, \pi[i] \Vdash \Aop(p \U q)$, isto é, que todo o caminho que começa em $\pi[i]$ satisfaz $p \U q$. Seja $\pi' \in \Paths(\pi[i])$.
+        \begin{itemize}
+            \item Seja $\pi'' = \pi[0] \dots \pi[i]\, \pi'[1]\, \pi'[2] \dots$, o caminho que segue $\pi$ até à posição $i$ e depois segue $\pi'$. Como $\pi'[0] = \pi[i]$, tem-se $\pi''[i+k] = \pi'[k]$ para todo o $k \geq 0$, e $\pi'' \in \Paths(T)$, porque começa em $\pi[0] \in I$ e cada estado é sucessor do anterior.
+            \item Por hipótese, $\trace(\pi''), i \Vdash p \U q$, ou seja, existe $j \geq i$ tal que $q \in L(\pi''[j])$ e $p \in L(\pi''[l])$ para todo o $i \leq l < j$.
+            \item Fazendo $j' = j - i$, tem-se $q \in L(\pi'[j'])$ e $p \in L(\pi'[k])$ para todo o $0 \leq k < j'$, isto é, $\pi'$ satisfaz $p \U q$.
+        \end{itemize}
+        Como $\pi'$ é arbitrário, $T, \pi[i] \Vdash \Aop(p \U q)$. Como $\pi$ e $i$ são arbitrários, $T \models \AG\Aop(p \U q)$.
+
+        \paragraph*{$T \models \AG\Aop(p \U q)$ implica $T \models \G(p \U q)$.} Suponha-se que $T \models \AG\Aop(p \U q)$ e sejam $\pi \in \Paths(T)$ e $i \geq 0$.
+        \begin{itemize}
+            \item Por hipótese, $T, \pi[i] \Vdash \Aop(p \U q)$.
+            \item O sufixo $\pi[i..]$ pertence a $\Paths(\pi[i])$, pelo que existe $j \geq 0$ tal que $q \in L(\pi[i..][j]) = L(\pi[i+j])$ e $p \in L(\pi[i..][k]) = L(\pi[i+k])$ para todo o $0 \leq k < j$.
+            \item Assim, $\trace(\pi), i \Vdash p \U q$, com testemunha $i + j \geq i$.
+        \end{itemize}
+        Como $\pi$ e $i$ são arbitrários, $T \models \G(p \U q)$.
+
+        Como $T$ é arbitrário, $\AG\Aop(p \U q) \equiv \G(p \U q)$. Note-se que $\G(p \U q)$ é a fórmula obtida de $\AG\Aop(p \U q)$ omitindo os quantificadores de caminhos. Se uma fórmula CTL tem equivalente em LTL então uma das fórmulas equivalentes tem de ser a fórmula CTL sem os quantificadores de caminho, o que se verifica neste caso.
+
+    \subsection{$\AG\EF p$ e $\G\F p$}\label{ex2b}
+        \textbf{As fórmulas não são equivalentes.} Considere-se o sistema de transição $T_1$ sobre $\Xi = \{p\}$ representado abaixo: $S = \{s_0, s_1\}$, $I = \{s_0\}$, $L(s_0) = \{p\}$, $L(s_1) = \emptyset$, $\Suc(s_0) = \{s_1\}$ e $\Suc(s_1) = \{s_0, s_1\}$. Não tem estados terminais.
+
+        \begin{center}
+        \begin{tikzpicture}
+          \node[st,label={below:$\{p\}$}] (t0) at (0,0)   {$s_0$};
+          \node[st,label={below:$\emptyset$}] (t1) at (3,0)   {$s_1$};
+          \draw[e] (-1.2,0) -- (t0);
+          \draw[e] (t0) to[bend left=20] (t1);
+          \draw[e] (t1) to[bend left=20] (t0);
+          \draw[e] (t1) to[out=20,in=-20,looseness=6] (t1);
+        \end{tikzpicture}
+        \end{center}
+
+        \paragraph*{$T_1 \models \AG\EF p$.} Em ENF, $\AG\EF p \equiv \neg\Eop(\true \U \neg\Eop(\true \U p))$.
+        \begin{itemize}
+            \item $\Sat(p) = \{s_0\}$.
+            \item $\Sat(\Eop(\true \U p))$: seja $C = \Sat(p) = \{s_0\}$. Como $s_1 \in \Sat(\true) \setminus C$ e $\Suc(s_1) \cap C = \{s_0\} \neq \emptyset$, acrescenta-se $s_1$, obtendo-se $C = \{s_0, s_1\} = S$, e o algoritmo para.
+            \item $\Sat(\neg\Eop(\true \U p)) = \emptyset$, logo $\Sat(\Eop(\true \U \neg\Eop(\true \U p))) = \emptyset$.
+            \item $\Sat(\AG\EF p) = S \setminus \emptyset = S$.
+        \end{itemize}
+        Como $I = \{s_0\} \subseteq \Sat(\AG\EF p)$, tem-se $T_1 \models \AG\EF p$.
+
+        \paragraph*{$T_1 \not\models \G\F p$.} Considere-se o caminho $\pi = s_0 (s_1)^\omega \in \Paths(T_1)$, com traço $\sigma = \{p\}\,\emptyset^\omega$. Tem-se $\sigma, j \nVdash p$ para todo o $j \geq 1$, logo $\sigma, 1 \nVdash \F p$ e, consequentemente, $\sigma, 0 \nVdash \G\F p$. Assim, $\sigma \in \Traces(T_1) \setminus \Mod(\G\F p)$ e $T_1 \not\models \G\F p$.
+
+        Como $T_1 \models \AG\EF p$ e $T_1 \not\models \G\F p$, as fórmulas não são equivalentes. Note-se que $\G\F p$ é a fórmula obtida de $\AG\EF p$ omitindo os quantificadores de caminhos. Como não são equivalentes, não existe nenhuma fórmula LTL equivalente a $\AG\EF p$.
+
+    \subsection{$\AG(p \to \AX q)$ e $\G(p \to \X q)$}
+        \textbf{As fórmulas são equivalentes.} Seja $T$ um sistema de transição sem estados terminais.
+
+        \paragraph*{$T \models \G(p \to \X q)$ implica $T \models \AG(p \to \AX q)$.} Suponha-se que $T \models \G(p \to \X q)$ e sejam $\pi \in \Paths(T)$ e $i \geq 0$. Há que mostrar que $T, \pi[i] \Vdash p \to \AX q$. Se $p \notin L(\pi[i])$, a implicação é satisfeita. Suponha-se então que $p \in L(\pi[i])$ e seja $\pi' \in \Paths(\pi[i])$.
+        \begin{itemize}
+            \item Tal como em \hyperref[ex2a]{(a)}, $\pi'' = \pi[0] \dots \pi[i]\, \pi'[1]\, \pi'[2] \dots$ pertence a $\Paths(T)$ e $\pi''[i+k] = \pi'[k]$ para todo o $k \geq 0$. Em particular, $\pi''[i] = \pi[i]$, pelo que $\trace(\pi''), i \Vdash p$.
+            \item Por hipótese, $\trace(\pi''), i \Vdash p \to \X q$, logo $\trace(\pi''), i \Vdash \X q$, isto é, $q \in L(\pi''[i+1]) = L(\pi'[1])$.
+        \end{itemize}
+        Como $\pi'$ é arbitrário, $T, \pi[i] \Vdash \AX q$ e, portanto, $T, \pi[i] \Vdash p \to \AX q$. Como $\pi$ e $i$ são arbitrários, $T \models \AG(p \to \AX q)$.
+
+        \paragraph*{$T \models \AG(p \to \AX q)$ implica $T \models \G(p \to \X q)$.} Suponha-se que $T \models \AG(p \to \AX q)$ e sejam $\pi \in \Paths(T)$ e $i \geq 0$. Se $p \notin L(\pi[i])$, tem-se $\trace(\pi), i \Vdash p \to \X q$. Suponha-se então que $p \in L(\pi[i])$.
+        \begin{itemize}
+            \item Por hipótese, $T, \pi[i] \Vdash p \to \AX q$, logo $T, \pi[i] \Vdash \AX q$.
+            \item O sufixo $\pi[i..]$ pertence a $\Paths(\pi[i])$, pelo que $q \in L(\pi[i..][1]) = L(\pi[i+1])$.
+            \item Assim, $\trace(\pi), i+1 \Vdash q$, ou seja, $\trace(\pi), i \Vdash \X q$ e, portanto, $\trace(\pi), i \Vdash p \to \X q$.
+        \end{itemize}
+        Como $\pi$ e $i$ são arbitrários, $T \models \G(p \to \X q)$.
+
+        Como $T$ é arbitrário, $\AG(p \to \AX q) \equiv \G(p \to \X q)$. Tal como em \hyperref[ex2a]{(a)}, $\G(p \to \X q)$ é a fórmula obtida omitindo os quantificadores de caminhos.
+
+
+    %======================================================================
+    \chapter{Controlador de um elevador}
+    %======================================================================
+        O modelo \texttt{elevator.smv} tem as variáveis de estado \texttt{level} (a posição da cabina, designada \texttt{floor} no enunciado), \texttt{door}, \texttt{req0}, \texttt{req1} e \texttt{req2}, as variáveis de entrada \texttt{press0}, \texttt{press1} e \texttt{press2}, e os símbolos definidos \texttt{req\_here}, \texttt{req\_above} e \texttt{req\_below}. Nas fórmulas, as proposições atómicas são expressões sobre estas variáveis, como $\mathtt{door} = \mathtt{open}$ ou $\mathtt{level} = 1$.
+
+    \section{Propriedades em lógica temporal}
+        \begin{enumerate}[label=(\alph*)]
+            \item\label{el-a} A cabina nunca muda de piso com a porta aberta:
+            \begin{equation*}
+                \G\Big(\mathtt{door} = \mathtt{open} \to \bigwedge_{i=0}^{2} \big(\mathtt{level} = i \to \X\, \mathtt{level} = i\big)\Big).
+            \end{equation*}
+            \item\label{el-b} Se a porta está aberta, acaba por ser fechada:
+            \begin{equation*}
+                \G(\mathtt{door} = \mathtt{open} \to \F\, \mathtt{door} = \mathtt{closed}).
+            \end{equation*}
+            \item\label{el-c} A porta só está aberta num piso para o qual há uma chamada pendente:
+            \begin{equation*}
+                \G\Big(\mathtt{door} = \mathtt{open} \to \bigvee_{i=0}^{2} \big(\mathtt{level} = i \land \mathtt{req}_i\big)\Big).
+            \end{equation*}
+            \item\label{el-d} Toda a chamada pendente acaba por ser atendida, para $i = 0, 1, 2$, onde $\mathtt{req}_i$ designa \texttt{req0}, \texttt{req1} ou \texttt{req2}:
+            \begin{equation*}
+                \G\big(\mathtt{req}_i \to \F(\mathtt{level} = i \land \mathtt{door} = \mathtt{open})\big).
+            \end{equation*}
+            \item\label{el-e} Aconteça o que acontecer, é possível que a cabina venha a estar no rés-do-chão com a porta aberta. Esta propriedade não é expressável em LTL (ver \hyperref[sec:class]{2.2}) e escreve-se em CTL:
+            \begin{equation*}
+                \AG\EF(\mathtt{level} = 0 \land \mathtt{door} = \mathtt{open}).
+            \end{equation*}
+        \end{enumerate}
+
+    \section{Propriedades de \textit{safety} e de \textit{liveness}}\label{sec:class}
+        Uma propriedade LT $P$ é de \textit{safety} se toda a palavra infinita $\sigma \notin P$ tem um prefixo finito (um prefixo mau) tal que nenhuma palavra infinita que comece por esse prefixo pertence a $P$. É de \textit{liveness} se todo o prefixo finito pode ser estendido a uma palavra de $P$, isto é, se $\mathit{pref}(P) = (2^\Xi)^*$. As propriedades \hyperref[el-a]{(a)}--\hyperref[el-d]{(d)} são todas de um só tipo; nenhuma é uma combinação.
+        \begin{enumerate}[label=(\alph*)]
+            \item \textbf{\textit{Safety}.} Se $\sigma$ viola a fórmula, existem $j \geq 0$ e $i \in \{0, 1, 2\}$ tais que $\mathtt{door} = \mathtt{open}$ e $\mathtt{level} = i$ pertencem a $\sigma[j]$ e $\mathtt{level} = i$ não pertence a $\sigma[j+1]$. Qualquer palavra que comece por $\sigma[..j+1]$ viola a fórmula na posição $j$, pelo que $\sigma[..j+1]$ é um prefixo mau. Não é um invariante, porque relaciona dois instantes consecutivos.
+            \item \textbf{\textit{Liveness}.} Seja $w$ uma palavra finita qualquer. A palavra $w\, \{\mathtt{door} = \mathtt{closed}\}^\omega$ satisfaz a fórmula, porque depois de qualquer posição há uma posição onde $\mathtt{door} = \mathtt{closed}$. Logo, todo o prefixo finito pode ser estendido a uma palavra que satisfaz a propriedade. Não é de \textit{safety}: a palavra $\{\mathtt{door} = \mathtt{open}\}^\omega$ viola-a, mas nenhum dos seus prefixos é mau.
+            \item \textbf{\textit{Safety}.} É o invariante da fórmula proposicional $\mathtt{door} = \mathtt{open} \to \bigvee_{i}(\mathtt{level} = i \land \mathtt{req}_i)$. Se $\sigma$ a viola na posição $j$, o prefixo $\sigma[..j]$ é mau.
+            \item \textbf{\textit{Liveness}.} Seja $w$ uma palavra finita qualquer e $A_i = \{\mathtt{level} = i, \mathtt{door} = \mathtt{open}\}$. A palavra $w\, (A_0 A_1 A_2)^\omega$ satisfaz a fórmula para $i = 0, 1, 2$, porque depois de qualquer posição há uma posição onde $\mathtt{level} = i \land \mathtt{door} = \mathtt{open}$. Tal como em \hyperref[el-b]{(b)}, não é de \textit{safety}.
+        \end{enumerate}
+
+        A propriedade \hyperref[el-e]{(e)} não é expressável em LTL. Uma fórmula LTL é satisfeita por um sistema quando \textit{cada} execução, isoladamente, a satisfaz. A propriedade \hyperref[el-e]{(e)} não fala de cada execução: diz que, de cada estado alcançável, \textit{existe} uma continuação que leva ao rés-do-chão com a porta aberta, mesmo que a execução em curso não a siga. Como no \hyperref[ex2b]{Exercício 2(b)}, se \hyperref[el-e]{(e)} tivesse equivalente em LTL, uma das fórmulas equivalentes teria de ser a que se obtém omitindo os quantificadores de caminhos, $\G\F(\mathtt{level} = 0 \land \mathtt{door} = \mathtt{open})$. Esta não é equivalente a \hyperref[el-e]{(e)}, e o próprio modelo do elevador o mostra: \hyperref[el-e]{(e)} é satisfeita (ver \hyperref[sec:orig]{2.3}), mas, se ninguém carregar no botão do piso 0, \texttt{req0} fica sempre falso, a porta só abre quando \texttt{req\_here} é verdadeiro e, portanto, nunca abre no piso 0. Assim, a fórmula com $\G\F$ falha, e não existe nenhuma fórmula LTL equivalente a \hyperref[el-e]{(e)}.
+
+    \section{Verificação do modelo original}\label{sec:orig}
+        As fórmulas foram acrescentadas ao modelo no ficheiro \texttt{elevator\_spec.smv}, com \texttt{LTLSPEC} para \hyperref[el-a]{(a)}--\hyperref[el-d]{(d)}, uma por piso em \hyperref[el-d]{(d)}, e \texttt{CTLSPEC} para \hyperref[el-e]{(e)}. O nuXmv dá os seguintes resultados:
+        \begin{center}
+        \begin{tabular}{lccccccc}
+            \hline
+            Propriedade & \hyperref[el-a]{(a)} & \hyperref[el-b]{(b)} & \hyperref[el-c]{(c)} & \hyperref[el-d]{(d)}, piso 0 & \hyperref[el-d]{(d)}, piso 1 & \hyperref[el-d]{(d)}, piso 2 & \hyperref[el-e]{(e)}\\
+            \hline
+            Resultado & \texttt{true} & \texttt{true} & \texttt{true} & \texttt{true} & \texttt{true} & \textbf{\texttt{false}} & \texttt{true}\\
+            \hline
+        \end{tabular}
+        \end{center}
+        A propriedade \hyperref[el-d]{(d)} falha apenas para o piso 2. O contraexemplo do nuXmv, com todas as variáveis de estado em cada instante e os botões premidos em cada passo, é o seguinte:
+        \begin{center}
+        \begin{tabular}{ccccccl}
+            \hline
+            Estado & \texttt{level} & \texttt{door} & \texttt{req0} & \texttt{req1} & \texttt{req2} & Botões premidos a seguir\\
+            \hline
+            \texttt{1.1} & \texttt{0} & \texttt{closed} & \texttt{FALSE} & \texttt{FALSE} & \texttt{FALSE} & \texttt{press2}\\
+            \texttt{1.2} & \texttt{0} & \texttt{closed} & \texttt{FALSE} & \texttt{FALSE} & \texttt{TRUE} & \texttt{press1}\\
+            \texttt{1.3} & \texttt{1} & \texttt{closed} & \texttt{FALSE} & \texttt{TRUE} & \texttt{TRUE} & --\\
+            \texttt{1.4}$^*$ & \texttt{1} & \texttt{open} & \texttt{FALSE} & \texttt{TRUE} & \texttt{TRUE} & \texttt{press0}\\
+            \texttt{1.5} & \texttt{1} & \texttt{closed} & \texttt{TRUE} & \texttt{FALSE} & \texttt{TRUE} & --\\
+            \texttt{1.6} & \texttt{0} & \texttt{closed} & \texttt{TRUE} & \texttt{FALSE} & \texttt{TRUE} & --\\
+            \texttt{1.7} & \texttt{0} & \texttt{open} & \texttt{TRUE} & \texttt{FALSE} & \texttt{TRUE} & --\\
+            \texttt{1.8} & \texttt{0} & \texttt{closed} & \texttt{FALSE} & \texttt{FALSE} & \texttt{TRUE} & \texttt{press1}\\
+            \texttt{1.9} & \texttt{1} & \texttt{closed} & \texttt{FALSE} & \texttt{TRUE} & \texttt{TRUE} & --\\
+            \texttt{1.10} & \texttt{1} & \texttt{open} & \texttt{FALSE} & \texttt{TRUE} & \texttt{TRUE} & (igual a \texttt{1.4})\\
+            \hline
+        \end{tabular}
+
+        \smallskip
+        $^*$ Início do ciclo (\texttt{-- Loop starts here}).
+        \end{center}
+        No passo $1.1 \to 1.2$ regista-se uma chamada para o piso 2, que fica pendente para sempre. A cabina sobe ao piso 1, onde entretanto também foi chamada, e abre a porta (1.4). A partir daí repete-se o ciclo 1.4--1.9: sempre que a cabina está no piso 1 há uma chamada para o piso 0, e sempre que está no piso 0 há uma chamada para o piso 1. O controlador dá prioridade às chamadas abaixo da cabina (\texttt{req\_below} é testado antes de \texttt{req\_above}), por isso, no piso 1, desce sempre ao piso 0 em vez de subir ao piso 2. No piso 0 só pode subir, e para no piso 1 porque há uma chamada para esse piso. A cabina oscila entre os pisos 0 e 1 e nunca chega ao piso 2.
+
+        Este comportamento é permitido pelo ambiente, porque os utilizadores podem carregar em qualquer combinação de botões em qualquer instante. É, portanto, um defeito do controlador. Para os pisos 0 e 1 não há problema: o piso 0 é sempre servido primeiro, por ter prioridade, e a cabina passa sempre pelo piso 1 quando se desloca entre os pisos 0 e 2, parando lá se houver uma chamada.
+
+    \section{Correção do controlador}
+        O ficheiro \texttt{elevator\_correct.smv} difere de \texttt{elevator\_spec.smv} apenas na parte do controlador. O contraexemplo de \hyperref[sec:orig]{2.3} mostra que o problema está no piso 1: com chamadas acima e abaixo, o controlador original desce sempre. Acrescenta-se uma variável \texttt{turn}, que decide para onde vai a cabina nessa situação e alterna entre o piso 0 e o piso 2. No resto, o controlador é igual ao original.
+\begin{verbatim}
+VAR
+  turn : {zero, dois};
+ASSIGN
+  init(turn) := zero;
+  next(door) :=                       -- sem alteracoes
+    case
+      door = open : closed;
+      req_here    : open;
+      TRUE        : closed;
+    esac;
+  next(level) :=
+    case
+      door = open                                   : level;
+      req_here                                      : level;
+      level = 1 & req_below & req_above & turn=zero : 0;
+      level = 1 & req_below & req_above & turn=dois : 2;
+      level = 1 & req_below                         : 0;
+      level = 2 & req_below                         : 1;
+      level = 0 & req_above                         : 1;
+      level = 1 & req_above                         : 2;
+      TRUE                                          : level;
+    esac;
+  next(turn) :=
+    case
+      door = open                                   : turn;
+      req_here                                      : turn;
+      level = 1 & req_below & req_above & turn=zero : dois;
+      level = 1 & req_below & req_above & turn=dois : zero;
+      TRUE                                          : turn;
+    esac;
+\end{verbatim}
+        O controlador da porta não muda e a cabina continua a só mudar de piso com a porta fechada, por isso \hyperref[el-a]{(a)}, \hyperref[el-b]{(b)} e \hyperref[el-c]{(c)} continuam satisfeitas. Quanto a \hyperref[el-d]{(d)}:
+        \begin{itemize}
+            \item Nos pisos 0 e 2, a cabina só se pode deslocar num sentido, e desloca-se sempre que há uma chamada noutro piso. Ao passar pelo piso 1, para se houver uma chamada para esse piso.
+            \item O único caso em que o controlador original pode adiar uma chamada indefinidamente é o do piso 1, com chamadas acima e abaixo. Com \texttt{turn}, se nesse caso a cabina desce ao piso 0, então \texttt{turn} passa a \texttt{dois}. Do piso 0 volta a subir ao piso 1, porque a chamada para o piso 2 continua pendente. No piso 1 sobe ao piso 2, quer haja uma nova chamada para o piso 0, porque agora \texttt{turn} = \texttt{dois}, quer não haja. O caso em que a cabina sobe primeiro é simétrico.
+        \end{itemize}
+        O nuXmv confirma que \texttt{elevator\_correct.smv} satisfaz \hyperref[el-a]{(a)}--\hyperref[el-e]{(e)}, sem qualquer restrição de justiça.
+
+
+    %======================================================================
+    \chapter{Eleição de líder num anel}
+    %======================================================================
+    \section{Modelação do protocolo}
+        O ficheiro \texttt{leader.smv} modela o protocolo de Chang e Roberts para $N = 3$. Cada processo é uma instância de um módulo \texttt{proc}, que não depende de $N$. O módulo \texttt{main} declara os canais, os identificadores e o escalonador, e liga os processos em anel.
+
+        \paragraph*{Canais.} O canal de $P_k$ para $P_{(k+1) \bmod N}$ é a variável \texttt{buf[k]}, de tipo $0..N$, onde $0$ representa o canal vazio. Em SMV cada variável só pode ser atribuída num sítio, por isso \texttt{buf[k]} é atribuído pelo processo $P_k$, o único que escreve nele. A leitura por $P_{k+1}$ é comunicada a $P_k$ pelo símbolo \texttt{reading} do vizinho direito (parâmetro \texttt{right}), e nesse caso $P_k$ esvazia o canal. Um processo só escreve se o canal de saída estiver vazio (\texttt{buf\_out = 0}) e só lê se o canal de entrada não estiver vazio (\texttt{buf\_in != 0}), o que respeita as regras dos canais de uma posição.
+
+        \paragraph*{Processos.} Cada processo tem um contador de programa \texttt{pc} com quatro valores: \texttt{start} (ainda não enviou o seu identificador), \texttt{wait} (à espera de uma mensagem), \texttt{fwd} (tem uma mensagem para reenviar, guardada em \texttt{m[k]}) e \texttt{leader}. Ao receber $m$ no estado \texttt{wait}, o processo guarda $m$ e passa a \texttt{fwd} se $m$ for maior do que o seu identificador, declara-se líder se $m$ for igual e descarta $m$ se for menor. Em \texttt{fwd}, espera que o canal de saída fique vazio para reenviar a mensagem. Um líder não volta a enviar nem a ler mensagens.
+\begin{verbatim}
+MODULE proc(k, turn, id, buf_in, buf_out, m, right)
+VAR
+  pc : {start, wait, fwd, leader};
+DEFINE
+  active    := turn = k;
+  sending   := active & (pc = start | pc = fwd) & buf_out = 0;
+  reading   := active & pc = wait & buf_in != 0;
+  is_leader := pc = leader;
+ASSIGN
+  init(pc)      := start;
+  init(m)       := 0;
+  init(buf_out) := 0;
+  next(pc) :=
+    case
+      sending                : wait;
+      reading & buf_in > id  : fwd;
+      reading & buf_in = id  : leader;
+      TRUE                   : pc;
+    esac;
+  next(m) :=
+    case
+      reading & buf_in > id  : buf_in;
+      sending                : 0;
+      TRUE                   : m;
+    esac;
+  next(buf_out) :=
+    case
+      sending & pc = start   : id;
+      sending & pc = fwd     : m;
+      right.reading          : 0;
+      TRUE                   : buf_out;
+    esac;
+\end{verbatim}
+
+        \paragraph*{Escalonamento.} A execução dos processos é intercalada. A variável de entrada \texttt{turn}, de tipo $0..N-1$, escolhe em cada passo o processo que executa, e os outros ficam parados. Para excluir execuções em que algum processo nunca volta a ser escolhido, impõe-se que cada processo seja escolhido infinitas vezes, com \texttt{JUSTICE turn = k} para cada $k$. Sem estas restrições, (b) e (e) falham trivialmente, porque o escalonador pode escolher sempre o mesmo processo.
+
+        \paragraph*{Identificadores.} Os identificadores são declarados como \texttt{FROZENVAR}, \texttt{id : array 0..N-1 of 1..N}, com valor inicial restringido apenas por \texttt{INIT} a valores distintos dois a dois. Assim, uma única verificação cobre todas as $N!$ atribuições de identificadores.
+\begin{verbatim}
+MODULE main
+IVAR      turn : 0..2;
+FROZENVAR id   : array 0..2 of 1..3;
+VAR
+  buf : array 0..2 of 0..3;
+  m   : array 0..2 of 0..3;
+  p0  : proc(0, turn, id[0], buf[2], buf[0], m[0], p1);
+  p1  : proc(1, turn, id[1], buf[0], buf[1], m[1], p2);
+  p2  : proc(2, turn, id[2], buf[1], buf[2], m[2], p0);
+INIT
+  id[0] != id[1] & id[0] != id[2] & id[1] != id[2];
+JUSTICE turn = 0;
+JUSTICE turn = 1;
+JUSTICE turn = 2;
+\end{verbatim}
+        Para mudar $N$ basta mudar os quatro intervalos de \texttt{main}, a lista de instâncias e as listas de \texttt{INIT}, \texttt{JUSTICE} e dos símbolos definidos na \hyperref[sec:ldprops]{secção seguinte}.
+
+    \section{Propriedades em LTL}\label{sec:ldprops}
+        Usam-se os símbolos definidos $\mathtt{nleaders}$ (número de processos no estado \texttt{leader}), $\mathtt{max}_k$ (o identificador de $P_k$ é o maior, $\mathtt{id}[k] \geq \mathtt{id}[j]$ para todo o $j$) e $\mathtt{no\_messages}$ (todos os canais vazios e nenhum identificador guardado para reenviar, isto é, $\mathtt{buf}[k] = 0$ e $\mathtt{m}[k] = 0$ para todo o $k$). Uma mensagem guardada em \texttt{m[k]} ainda está em trânsito, porque vai ser reenviada.
+        \begin{enumerate}[label=\alph*)]
+            \item\label{ld-a} No máximo um processo é líder, em cada instante: $\G(\mathtt{nleaders} \leq 1)$.
+            \item\label{ld-b} Acaba por ser eleito um líder: $\F(\mathtt{p0.is\_leader} \lor \mathtt{p1.is\_leader} \lor \mathtt{p2.is\_leader})$, isto é, $\F\bigvee_{k=0}^{N-1} \mathtt{p}_k.\mathtt{is\_leader}$.
+            \item\label{ld-c} Só o processo com o maior identificador pode ser líder: $\G\bigwedge_{k=0}^{N-1}(\mathtt{p}_k.\mathtt{is\_leader} \to \mathtt{max}_k)$.
+            \item\label{ld-d} Um processo que se torna líder continua líder para sempre: $\G\bigwedge_{k=0}^{N-1}(\mathtt{p}_k.\mathtt{is\_leader} \to \G\, \mathtt{p}_k.\mathtt{is\_leader})$.
+            \item\label{ld-e} Acaba por deixar de haver mensagens em trânsito: $\F\G\, \mathtt{no\_messages}$.
+        \end{enumerate}
+
+    \section{Verificação do modelo}
+        O nuXmv verifica que \texttt{leader.smv}, com $N = 3$ e $162$ estados alcançáveis, satisfaz as cinco propriedades. Não há, portanto, contraexemplos a apresentar. As propriedades \hyperref[ld-b]{(b)} e \hyperref[ld-e]{(e)} dependem das restrições de justiça: num modelo sem elas, ambas falham, porque o escalonador pode, por exemplo, nunca escolher um dos processos.
+
+    \section{Identificadores repetidos}
+        No ficheiro \texttt{leader\_dup.smv} retira-se a restrição \texttt{INIT} sobre os identificadores, que passam a poder repetir-se. O nuXmv dá os seguintes resultados: \hyperref[ld-a]{(a)} falsa, \hyperref[ld-b]{(b)} verdadeira e \hyperref[ld-c]{(c)} falsa.
+
+        \paragraph*{(a) falha.} No contraexemplo do nuXmv, os três processos têm o identificador $2$:
+        \begin{center}
+        \begin{tabular}{cccccccc}
+            \hline
+            Estado & \texttt{turn} & \texttt{buf[0]} & \texttt{buf[1]} & \texttt{buf[2]} & \texttt{p0.pc} & \texttt{p1.pc} & \texttt{p2.pc}\\
+            \hline
+            \texttt{1.1} & -- & \texttt{0} & \texttt{0} & \texttt{0} & \texttt{start} & \texttt{start} & \texttt{start}\\
+            \texttt{1.2} & \texttt{0} & \texttt{2} & \texttt{0} & \texttt{0} & \texttt{wait} & \texttt{start} & \texttt{start}\\
+            \texttt{1.3} & \texttt{1} & \texttt{2} & \texttt{2} & \texttt{0} & \texttt{wait} & \texttt{wait} & \texttt{start}\\
+            \texttt{1.4} & \texttt{2} & \texttt{2} & \texttt{2} & \texttt{2} & \texttt{wait} & \texttt{wait} & \texttt{wait}\\
+            \texttt{1.5} & \texttt{0} & \texttt{2} & \texttt{2} & \texttt{0} & \texttt{leader} & \texttt{wait} & \texttt{wait}\\
+            \texttt{1.6} & \texttt{2} & \texttt{2} & \texttt{0} & \texttt{0} & \texttt{leader} & \texttt{wait} & \texttt{leader}\\
+            \texttt{1.9} & \texttt{1} & \texttt{0} & \texttt{0} & \texttt{0} & \texttt{leader} & \texttt{leader} & \texttt{leader}\\
+            \hline
+        \end{tabular}
+        \end{center}
+        A coluna \texttt{turn} indica o processo que executou o passo que conduz a esse estado; nos passos 1.7 e 1.8 é escolhido $P_0$, que já é líder, e o estado não muda. Cada processo envia o seu identificador e depois recebe do vizinho esquerdo o identificador $2$, igual ao seu. Pela regra do protocolo, declara-se líder. Em 1.6 já há dois líderes e em 1.9 há três. O protocolo assume que só o próprio identificador pode voltar ao processo depois de dar a volta ao anel, e com identificadores repetidos isso deixa de ser verdade.
+
+        \paragraph*{(b) continua a ser satisfeita.} Seja $M$ o maior identificador. Uma mensagem com $M$ nunca é descartada, porque nenhum processo tem identificador maior, e por isso é reenviada até chegar a um processo com identificador $M$ (o próprio emissor, se não houver outro). Esse processo declara-se líder. Com as restrições de justiça, todos os processos acabam por agir, pelo que isto acontece em todas as execuções. Repetir identificadores pode criar líderes a mais, como em \hyperref[ld-a]{(a)}, mas não impede que haja pelo menos um.
+
+        \paragraph*{(c) falha.} No contraexemplo do nuXmv, $\mathtt{id}[0] = \mathtt{id}[1] = 2$ e $\mathtt{id}[2] = 3$:
+        \begin{center}
+        \begin{tabular}{cccccccc}
+            \hline
+            Estado & \texttt{turn} & \texttt{buf[0]} & \texttt{buf[1]} & \texttt{buf[2]} & \texttt{p0.pc} & \texttt{p1.pc} & \texttt{p2.pc}\\
+            \hline
+            \texttt{2.1} & -- & \texttt{0} & \texttt{0} & \texttt{0} & \texttt{start} & \texttt{start} & \texttt{start}\\
+            \texttt{2.2} & \texttt{0} & \texttt{2} & \texttt{0} & \texttt{0} & \texttt{wait} & \texttt{start} & \texttt{start}\\
+            \texttt{2.3} & \texttt{1} & \texttt{2} & \texttt{2} & \texttt{0} & \texttt{wait} & \texttt{wait} & \texttt{start}\\
+            \texttt{2.4} & \texttt{2} & \texttt{2} & \texttt{2} & \texttt{3} & \texttt{wait} & \texttt{wait} & \texttt{wait}\\
+            \texttt{2.5} & \texttt{1} & \texttt{0} & \texttt{2} & \texttt{3} & \texttt{wait} & \texttt{leader} & \texttt{wait}\\
+            \hline
+        \end{tabular}
+        \end{center}
+        Em 2.5, $P_1$ lê o identificador $2$ enviado por $P_0$, que é igual ao seu, e declara-se líder, embora $P_2$ tenha o identificador $3$, que é maior. O resto do contraexemplo (o identificador $3$ continua a circular) não altera esta violação.
+
+        Assim, a hipótese de os identificadores serem distintos dois a dois é indispensável para \hyperref[ld-a]{(a)} e \hyperref[ld-c]{(c)}.
+
+\end{document}
