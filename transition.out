@@ -1,0 +1,121 @@
+*** This is nuXmv 2.2.0 (compiled on Fri May 29 11:00:56 2026)
+*** Copyright (c) 2014-2026, Fondazione Bruno Kessler
+*** For more information on nuXmv see https://nuxmv.fbk.eu
+*** or email to <nuxmv@fbk.eu>.
+*** Please report bugs at Please report bugs to <nusmv-users@fbk.eu>
+*** (click on "Login Anonymously" to access)
+*** Alternatively write to <nuxmv@fbk.eu>.
+
+*** This version of nuXmv is linked to NuSMV 2.7.0.
+*** For more information on NuSMV see <http://nusmv.fbk.eu>
+*** or email to <nusmv-users@fbk.eu>.
+*** Copyright (C) 2010-2026, Fondazione Bruno Kessler
+
+*** This version of nuXmv is linked to the CUDD library version 2.4.1
+*** Copyright (c) 1995-2004, Regents of the University of Colorado
+
+*** This version of nuXmv is linked to the MiniSat SAT solver. 
+*** See http://minisat.se/MiniSat.html
+*** Copyright (c) 2003-2006, Niklas Een, Niklas Sorensson
+*** Copyright (c) 2007-2010, Niklas Sorensson
+
+*** This version of nuXmv is linked to MathSAT
+*** Copyright (C) 2009-2019 by Fondazione Bruno Kessler
+*** Copyright (C) 2009-2019 by University of Trento and others
+*** See http://mathsat.fbk.eu
+
+-- specification AG (EF c)  is true
+-- specification EG (a | b)  is true
+-- specification A [ a U b ]   is false
+-- as demonstrated by the following execution sequence
+Trace Description: CTL Counterexample 
+Trace Type: Counterexample 
+  -> State: 1.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 1.2 <-
+    state = s2
+    c = TRUE
+  -> State: 1.3 <-
+    state = s4
+    c = FALSE
+    a = FALSE
+-- specification AG (c -> EF a)  is true
+-- specification AG (b -> AF a)  is false
+-- as demonstrated by the following execution sequence
+Trace Description: CTL Counterexample 
+Trace Type: Counterexample 
+  -> State: 2.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 2.2 <-
+    state = s1
+    b = TRUE
+    a = FALSE
+  -- Loop starts here
+  -> State: 2.3 <-
+    state = s3
+    c = TRUE
+  -> State: 2.4 <-
+-- specification  G ( F (a | c))  is true
+-- specification  F ( G (b | c))  is false
+-- as demonstrated by the following execution sequence
+Trace Description: LTL Counterexample 
+Trace Type: Counterexample 
+  -- Loop starts here
+  -> State: 3.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 3.2 <-
+    state = s1
+    b = TRUE
+    a = FALSE
+  -> State: 3.3 <-
+    state = s0
+    b = FALSE
+    a = TRUE
+-- specification  G (b ->  X (a | c))  is true
+-- specification (a U (b & c))  is false
+-- as demonstrated by the following execution sequence
+Trace Description: LTL Counterexample 
+Trace Type: Counterexample 
+  -- Loop starts here
+  -> State: 4.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 4.2 <-
+    state = s1
+    b = TRUE
+    a = FALSE
+  -> State: 4.3 <-
+    state = s0
+    b = FALSE
+    a = TRUE
+-- specification  G (c ->  F a)  is false
+-- as demonstrated by the following execution sequence
+Trace Description: LTL Counterexample 
+Trace Type: Counterexample 
+  -> State: 5.1 <-
+    state = s0
+    c = FALSE
+    b = FALSE
+    a = TRUE
+  -> State: 5.2 <-
+    state = s1
+    b = TRUE
+    a = FALSE
+  -- Loop starts here
+  -> State: 5.3 <-
+    state = s3
+    c = TRUE
+  -- Loop starts here
+  -> State: 5.4 <-
+  -> State: 5.5 <-

@@ -1,0 +1,36 @@
+MODULE main
+VAR
+  state : {s0, s1, s2, s3, s4, s5};
+
+ASSIGN
+  init(state) := s0;
+  next(state) :=
+    case
+      state = s0 : {s1, s2};
+      state = s1 : {s0, s3};
+      state = s2 : s4;
+      state = s3 : {s3, s5};
+      state = s4 : {s2, s5};
+      state = s5 : s0;
+    esac;
+
+-- Labelling function: L(s0) = {a}, L(s1) = {b}, L(s2) = {a,c},
+--                     L(s3) = {b,c}, L(s4) = {}, L(s5) = {a,b}.
+DEFINE
+  a := state in {s0, s2, s5};
+  b := state in {s1, s3, s5};
+  c := state in {s2, s3};
+
+-- (a) LTL formulas
+LTLSPEC NAME a_i   := G F (a | c);
+LTLSPEC NAME a_ii  := F G (b | c);
+LTLSPEC NAME a_iii := G (b -> X (a | c));
+LTLSPEC NAME a_iv  := a U (b & c);
+LTLSPEC NAME a_v   := G (c -> F a);
+
+-- (b) CTL formulas
+CTLSPEC NAME b_i   := AG EF c;
+CTLSPEC NAME b_ii  := EG (a | b);
+CTLSPEC NAME b_iii := A [a U b];
+CTLSPEC NAME b_iv  := AG (c -> EF a);
+CTLSPEC NAME b_v   := AG (b -> AF a);

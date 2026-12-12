@@ -1,0 +1,289 @@
+*** This is nuXmv 2.2.0 (compiled on Fri May 29 11:00:56 2026)
+*** Copyright (c) 2014-2026, Fondazione Bruno Kessler
+*** For more information on nuXmv see https://nuxmv.fbk.eu
+*** or email to <nuxmv@fbk.eu>.
+*** Please report bugs at Please report bugs to <nusmv-users@fbk.eu>
+*** (click on "Login Anonymously" to access)
+*** Alternatively write to <nuxmv@fbk.eu>.
+
+*** This version of nuXmv is linked to NuSMV 2.7.0.
+*** For more information on NuSMV see <http://nusmv.fbk.eu>
+*** or email to <nusmv-users@fbk.eu>.
+*** Copyright (C) 2010-2026, Fondazione Bruno Kessler
+
+*** This version of nuXmv is linked to the CUDD library version 2.4.1
+*** Copyright (c) 1995-2004, Regents of the University of Colorado
+
+*** This version of nuXmv is linked to the MiniSat SAT solver. 
+*** See http://minisat.se/MiniSat.html
+*** Copyright (c) 2003-2006, Niklas Een, Niklas Sorensson
+*** Copyright (c) 2007-2010, Niklas Sorensson
+
+*** This version of nuXmv is linked to MathSAT
+*** Copyright (C) 2009-2019 by Fondazione Bruno Kessler
+*** Copyright (C) 2009-2019 by University of Trento and others
+*** See http://mathsat.fbk.eu
+
+-- specification  G nleaders <= 1  is false
+-- as demonstrated by the following execution sequence
+Trace Description: LTL Counterexample 
+Trace Type: Counterexample 
+  -> State: 1.1 <-
+    id[0] = 2
+    id[1] = 2
+    id[2] = 2
+    buf[0] = 0
+    buf[1] = 0
+    buf[2] = 0
+    m[0] = 0
+    m[1] = 0
+    m[2] = 0
+    p0.pc = start
+    p1.pc = start
+    p2.pc = start
+    no_messages = TRUE
+    max2 = TRUE
+    max1 = TRUE
+    max0 = TRUE
+    nleaders = 0
+    p0.is_leader = FALSE
+    p1.is_leader = FALSE
+    p2.is_leader = FALSE
+    p0.reading = FALSE
+    p0.sending = TRUE
+    p1.reading = FALSE
+    p1.sending = FALSE
+    p2.reading = FALSE
+    p2.sending = FALSE
+  -> Input: 1.2 <-
+    turn = 0
+    p0.active = TRUE
+    p1.active = FALSE
+    p2.active = FALSE
+  -> State: 1.2 <-
+    buf[0] = 2
+    p0.pc = wait
+    no_messages = FALSE
+    p0.sending = FALSE
+    p1.sending = TRUE
+  -> Input: 1.3 <-
+    turn = 1
+    p0.active = FALSE
+    p1.active = TRUE
+  -> State: 1.3 <-
+    buf[1] = 2
+    p1.pc = wait
+    p1.sending = FALSE
+    p2.sending = TRUE
+  -> Input: 1.4 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -> State: 1.4 <-
+    buf[2] = 2
+    p2.pc = wait
+    p0.reading = TRUE
+    p2.sending = FALSE
+  -> Input: 1.5 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -> State: 1.5 <-
+    buf[2] = 0
+    p0.pc = leader
+    nleaders = 1
+    p0.is_leader = TRUE
+    p0.reading = FALSE
+    p2.reading = TRUE
+  -> Input: 1.6 <-
+    turn = 2
+    p0.active = FALSE
+    p2.active = TRUE
+  -> State: 1.6 <-
+    buf[1] = 0
+    p2.pc = leader
+    nleaders = 2
+    p2.is_leader = TRUE
+    p2.reading = FALSE
+  -> Input: 1.7 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -> State: 1.7 <-
+  -> Input: 1.8 <-
+  -> State: 1.8 <-
+    p1.reading = TRUE
+  -> Input: 1.9 <-
+    turn = 1
+    p0.active = FALSE
+    p1.active = TRUE
+  -- Loop starts here
+  -> State: 1.9 <-
+    buf[0] = 0
+    p1.pc = leader
+    no_messages = TRUE
+    nleaders = 3
+    p1.is_leader = TRUE
+    p1.reading = FALSE
+  -> Input: 1.10 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -- Loop starts here
+  -> State: 1.10 <-
+  -> Input: 1.11 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -- Loop starts here
+  -> State: 1.11 <-
+  -> Input: 1.12 <-
+  -- Loop starts here
+  -> State: 1.12 <-
+  -> Input: 1.13 <-
+    turn = 1
+    p0.active = FALSE
+    p1.active = TRUE
+  -- Loop starts here
+  -> State: 1.13 <-
+  -> Input: 1.14 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -- Loop starts here
+  -> State: 1.14 <-
+  -> Input: 1.15 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -> State: 1.15 <-
+-- specification  F ((p0.is_leader | p1.is_leader) | p2.is_leader)  is true
+-- specification  G (((p0.is_leader -> max0) & (p1.is_leader -> max1)) & (p2.is_leader -> max2))  is false
+-- as demonstrated by the following execution sequence
+Trace Description: LTL Counterexample 
+Trace Type: Counterexample 
+  -> State: 2.1 <-
+    id[0] = 2
+    id[1] = 2
+    id[2] = 3
+    buf[0] = 0
+    buf[1] = 0
+    buf[2] = 0
+    m[0] = 0
+    m[1] = 0
+    m[2] = 0
+    p0.pc = start
+    p1.pc = start
+    p2.pc = start
+    no_messages = TRUE
+    max2 = TRUE
+    max1 = FALSE
+    max0 = FALSE
+    nleaders = 0
+    p0.is_leader = FALSE
+    p1.is_leader = FALSE
+    p2.is_leader = FALSE
+    p0.reading = FALSE
+    p0.sending = TRUE
+    p1.reading = FALSE
+    p1.sending = FALSE
+    p2.reading = FALSE
+    p2.sending = FALSE
+  -> Input: 2.2 <-
+    turn = 0
+    p0.active = TRUE
+    p1.active = FALSE
+    p2.active = FALSE
+  -> State: 2.2 <-
+    buf[0] = 2
+    p0.pc = wait
+    no_messages = FALSE
+    p0.sending = FALSE
+    p1.sending = TRUE
+  -> Input: 2.3 <-
+    turn = 1
+    p0.active = FALSE
+    p1.active = TRUE
+  -> State: 2.3 <-
+    buf[1] = 2
+    p1.pc = wait
+    p1.sending = FALSE
+    p2.sending = TRUE
+  -> Input: 2.4 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -> State: 2.4 <-
+    buf[2] = 3
+    p2.pc = wait
+    p1.reading = TRUE
+    p2.sending = FALSE
+  -> Input: 2.5 <-
+    turn = 1
+    p1.active = TRUE
+    p2.active = FALSE
+  -> State: 2.5 <-
+    buf[0] = 0
+    p1.pc = leader
+    nleaders = 1
+    p1.is_leader = TRUE
+    p1.reading = FALSE
+    p2.reading = TRUE
+  -> Input: 2.6 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -> State: 2.6 <-
+    buf[1] = 0
+    p0.reading = TRUE
+    p2.reading = FALSE
+  -> Input: 2.7 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -> State: 2.7 <-
+    buf[2] = 0
+    m[0] = 3
+    p0.pc = fwd
+    p0.reading = FALSE
+  -> Input: 2.8 <-
+    turn = 1
+    p0.active = FALSE
+    p1.active = TRUE
+  -> State: 2.8 <-
+  -> Input: 2.9 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -> State: 2.9 <-
+    p0.sending = TRUE
+  -> Input: 2.10 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -- Loop starts here
+  -> State: 2.10 <-
+    buf[0] = 3
+    m[0] = 0
+    p0.pc = wait
+    p0.sending = FALSE
+  -> Input: 2.11 <-
+  -- Loop starts here
+  -> State: 2.11 <-
+  -> Input: 2.12 <-
+    turn = 1
+    p0.active = FALSE
+    p1.active = TRUE
+  -- Loop starts here
+  -> State: 2.12 <-
+  -> Input: 2.13 <-
+    turn = 2
+    p1.active = FALSE
+    p2.active = TRUE
+  -- Loop starts here
+  -> State: 2.13 <-
+  -> Input: 2.14 <-
+    turn = 0
+    p0.active = TRUE
+    p2.active = FALSE
+  -> State: 2.14 <-
